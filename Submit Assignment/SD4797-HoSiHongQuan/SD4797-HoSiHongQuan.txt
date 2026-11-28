@@ -1,3 +1,0 @@
-Your full name: Ho Si Hong Quan
-Your Staff Code: SD4797
-Link of your GitHub repositories: https://github.com/hongquan281096/newrelic-ai-monitoring-demo
