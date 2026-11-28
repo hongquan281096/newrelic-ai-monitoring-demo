@@ -1,0 +1,4 @@
+# Lab 6 cleanup - disable a static NRQL condition by id (the predictive condition), as the guide's step 5 asks.
+mutation($accountId: Int!, $id: ID!) {
+  alertsNrqlConditionStaticUpdate(accountId: $accountId, id: $id, condition: { enabled: false }) { id name enabled }
+}

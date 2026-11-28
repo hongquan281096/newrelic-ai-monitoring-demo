@@ -1,0 +1,25 @@
+Troubleshooting Common Issues
+Troubleshooting Common Issues
+Pods Not Starting
+Problem: Pods show status "Pending" or "CrashLoopBackOff"Solution: 
+# Check pod details
+kubectl describe pod POD_NAME -n NAMESPACE
+# Check logs
+kubectl logs POD_NAME -n NAMESPACE
+No Data in New Relic
+Problem: New Relic dashboard shows no dataSolutions: 
+Wait 5-10 minutes for data to appear
+Check license key is correct
+Verify New Relic pods are running
+Check network connectivity
+Kubernetes Connection Issues
+Problem: kubectl commands failSolution: 
+# Check cluster status
+kubectl cluster-info
+# Restart K3S if needed
+sudo systemctl restart k3s
+Getting Help
+Need More Help?
+New Relic Support: support.newrelic.com
+Kubernetes Documentation: kubernetes.io/docs
+Community Forums: Search for your specific error messages

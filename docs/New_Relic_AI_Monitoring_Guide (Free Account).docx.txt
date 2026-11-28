@@ -1,0 +1,359 @@
+New Relic AI Monitoring Setup Guide
+monitoring for your applications using New Relic, Docker required!
+Table of Contents
+What You'll Learn
+Step 1: Create New Relic Account
+Step 2: Install New Relic Integration
+Step 3: Deploy Your Applications
+Step 4: Verify Everything Works
+What You'll Learn
+By the end of this guide, you'll have:
+A complete monitoring setup for your AI applications
+Real-time insights into application performance and AI model behavior
+Distributed tracing to track requests across services
+Log aggregation for centralized debugging
+Database monitoring for PostgreSQL performance
+What is New Relic?New Relic is a monitoring platform that helps you understand how your applications are performing. Think of it as a health dashboard for your software - it shows you when things are slow, when errors occur, and helps you fix problems quickly. 
+Step 1: Create Your New Relic Account
+Setting Up Monitoring
+Create Your Account (Free Account)
+Visit New Relic signup page
+Sign up for a free account (no credit card required)
+Verify your email address
+Choose your data region (US or EU)
+What You Get FREE
+Complete AI monitoring for ML/AI applications
+Full NRQL (New Relic Query Language) access
+Advanced querying and dashboard capabilities
+Distributed tracing across microservices
+Real-time AI model performance metrics
+Token usage and cost tracking
+LLM conversation flow analysis
+Get Your License Key
+Log into New Relic
+Navigate to: Account Settings -> API Keys
+Look for "Ingest - License" key
+Copy the key (keep it secret!)
+Set Environment Variables
+# Replace YOUR_KEY_HERE with your actual license key
+export NR_LICENSE_KEY="YOUR_KEY_HERE"
+export CLUSTER_NAME="my-first-cluster"
+# Make these permanent by adding to ~/.bashrc
+echo 'export NR_LICENSE_KEY="YOUR_KEY_HERE"' >> ~/.bashrc
+echo 'export CLUSTER_NAME="my-first-cluster"' >> ~/.bashrc
+source ~/.bashrc
+Security Warning:Never commit your license key to version control (git). Keep it secure and private. 
+Step 2: Install New Relic Kubernetes Integration
+Connect Your Cluster to New Relic 
+cd deployment/newrelic
+Create Configuration File (refer AI monitoring < New Relic and Introduction to AI monitoring | New Relic Documentation)
+Create a file called values.yaml with the following content sample:
+Note: This folder already contains a values.yaml.sample file. Rename it to values.yaml, then open it and replace the placeholder with your New Relic license key
+# values.yaml - New Relic Configuration
+global:
+  licenseKey: # Will be set via environment variable
+  cluster: my-first-cluster
+  lowDataMode: true  # Reduces data usage for learning
+newrelic-infrastructure:
+  privileged: true   # Required for full monitoring
+# Enable specific monitoring features
+kube-state-metrics:
+  enabled: true
+newrelic-logging:
+  enabled: true
+newrelic-pixie:
+  enabled: false     # Disable for now (advanced feature)
+Add New Relic Helm Repository
+helm repo add newrelic https://helm-charts.newrelic.com
+helm repo update
+Install New Relic Bundle
+# Install the monitoring bundle
+helm upgrade --install newrelic-bundle newrelic/nri-bundle \
+  --namespace newrelic --create-namespace
+Verify Installation
+# Check if pods are running
+kubectl get pods -n newrelic
+# Check daemonsets
+kubectl get daemonsets -n newrelic
+# Check services
+kubectl get services -n newrelic
+✅ Success Check:You should see several pods with names like: 
+newrelic-bundle-nri-kube-events
+newrelic-bundle-newrelic-infrastructure
+newrelic-bundle-kube-state-metrics
+All should show status "Running" 
+Check New Relic Dashboard
+Log into your New Relic account
+Navigate to Kubernetes -> Cluster Explorer
+Your cluster should appear within 2-5 minutes
+Step 3: Deploy Your Applications
+Project Structure Overview:Your project contains three main applications with comprehensive monitoring setup: 
+AI Chatbot: Python application with AI capabilities
+Backend API: .NET Core API server
+Frontend: React user interface
+Understanding Your Project Structure
+Before we deploy, let's understand what we're working with:
+newrelic-ai-monitoring-demo/
+├── application/
+│   ├── dotnet/           # .NET Core Backend API
+│   ├── python/           # Python AI Chatbot
+│   ├── react-crud-app/   # React Frontend
+│   └── script.sh         # 🔧 Build & Push Script
+├── deployment/
+│   └── app-with-newrelic/
+│       ├── ai-app-deployment.yaml      # AI App K8s config
+│       ├── k8s-deployment-api.yaml     # API K8s config
+│       ├── k8s-deployment-node.yaml    # Node.js K8s config
+│   └── newrelic/
+│       ├── instrumentation.yaml        # New Relic auto-instrumentation
+│       ├── newrelic-config.yaml       # New Relic configuration
+│       └── values.yaml                # Helm values
+│   └── secrets/
+│       └── secrets.yaml               # Application secrets
+├── k3s-setup/
+│   └── setup-k3s.sh                  # K3s installation script
+└── postgresql/
+    ├── init-db.sql                    # 📊 Database initialization
+    └── postgresql-helm-values.yaml    # PostgreSQL config
+Step 3.1: Build and Push Application Images
+Prepare Docker Images
+Prerequisites:Make sure you have: 
+Docker registry access (Docker Hub, AWS ECR, etc.)
+Docker logged in: docker login
+Registry URL configured in script.sh
+Navigate to Application Directory
+cd application
+Review and Configure the Build Script
+Before running the script, check the configuration:
+# View the script content
+cat script.sh
+# Make sure it's executable
+chmod +x script.sh 
+What the Script Does:The script.sh script will: 
+Build Docker images for all three applications
+Tag images with proper versions
+Push images to your Docker registry
+Run the Build Script
+# Build and push all application images
+./script.sh with-newrelic
+✅ Success Check: You should see output showing successful builds and pushes for dotnet, python, and react applications. 
+Step 3.2: Understanding Deployment Manifests
+New Relic Integration Configuration
+Before deploying, it's crucial to understand how New Relic monitoring is integrated into your Kubernetes manifests. This section explains the key configuration patterns you'll see in your deployment files.
+New Relic .NET Agent Integration
+How .NET Monitoring Works:New Relic uses a profiler that intercepts .NET runtime calls to gather performance data, traces, and metrics without changing your application code. 
+Core .NET Profiler Configuration
+These environment variables enable the New Relic profiler in your .NET applications:
+env:
+- name: CORECLR_ENABLE_PROFILING
+  value: '1'                    # Enables .NET Core profiling
+- name: CORECLR_PROFILER
+  value: '{36032161-FFC0-4B61-B559-F6C5D41BAE5A}'  # New Relic profiler GUID
+- name: CORECLR_NEWRELIC_HOME
+  value: /usr/local/newrelic-dotnet-agent           # Agent installation path
+- name: CORECLR_PROFILER_PATH
+  value: /usr/local/newrelic-dotnet-agent/libNewRelicProfiler.so  # Profiler library
+Application Identity & Authentication
+These variables identify your application to New Relic and provide authentication:
+env:
+- name: NEW_RELIC_APP_NAME
+  value: backend-api            # Your app name in New Relic dashboard
+- name: NEW_RELIC_LICENSE_KEY
+  valueFrom:                    # Secure way to inject license key
+    secretKeyRef:
+      name: newrelic-license-key
+      key: NEW_RELIC_LICENSE_KEY
+🔒 Security Best Practice:Always use Kubernetes secrets for sensitive data like license keys. Never hardcode them in deployment files! 
+Distributed Tracing Configuration
+Enable end-to-end request tracing across all your services:
+env:
+- name: NEW_RELIC_DISTRIBUTED_TRACING_ENABLED
+  value: 'true'                 # Tracks requests across microservices
+Application Logging Integration
+Forward application logs to New Relic for centralized logging:
+env:
+- name: NEW_RELIC_APPLICATION_LOGGING_ENABLED
+  value: 'true'                 # Enable log forwarding
+- name: NEW_RELIC_APPLICATION_LOGGING_FORWARDING_ENABLED
+  value: 'true'                 # Forward logs to New Relic
+- name: NEW_RELIC_APPLICATION_LOGGING_FORWARDING_MAX_SAMPLES_STORED
+  value: '10000'                # Max log samples to store
+- name: NEW_RELIC_APPLICATION_LOGGING_LOCAL_DECORATING_ENABLED
+  value: 'false'                # Don't modify local logs
+- name: NEW_RELIC_APPLICATION_LOGGING_FORWARDING_CONTEXT_DATA_ENABLED
+  value: 'true'                 # Include contextual data in logs
+AI Monitoring Configuration (✅ FREE ACCOUNT!)
+Enable specialized AI/ML monitoring capabilities:
+env:
+- name: NEW_RELIC_AI_MONITORING_ENABLED
+  value: 'true'                 # Monitor AI model performance and usage
+🎉 AI Monitoring Features (Available on FREE Account): When enabled, New Relic tracks:
+AI model inference times and throughput
+Token usage and costs
+Model accuracy and performance metrics
+LLM conversation flows and patterns
+AI application performance metrics
+Python Application Configuration
+For your Python AI chatbot, the configuration is simpler but equally important:
+env:
+- name: NEW_RELIC_APP_NAME
+  value: ai-chatbot
+- name: NEW_RELIC_LICENSE_KEY
+  valueFrom:
+    secretKeyRef:
+      name: newrelic-license-key
+      key: NEW_RELIC_LICENSE_KEY
+- name: NEW_RELIC_AI_MONITORING_ENABLED
+  value: 'true'
+- name: NEW_RELIC_DISTRIBUTED_TRACING_ENABLED
+  value: 'true'
+Python Agent Installation:Your Python application's Dockerfile should include:RUN pip install newrelicAnd your application should start with:newrelic-admin run-program python your_app.py 
+Step 3.3: Deploy Applications With New Relic to Kubernetes
+Deploy with New Relic Monitoring
+Navigate to Deployment Directory
+cd ../deployment
+Before applying, let's understand what each file does:
+# Review the .NET API deployment
+cat app-with-newrelic/k8s-deployment-api.yaml
+# Review the AI chatbot deployment  
+cat app-with-newrelic/ai-app-deployment.yaml
+# Review the frontend deployment
+cat app-with-newrelic/k8s-deployment-node.yaml
+What to Look For:In each deployment file, verify you can see: 
+New Relic environment variables (as shown above)
+Proper image references from your registry
+Resource limits and requests
+Health check configurations
+Configure New Relic Instrumentation
+# Apply New Relic configuration
+kubectl apply -f newrelic/newrelic-config.yaml
+# Apply auto-instrumentation
+kubectl apply -f newrelic/instrumentation.yaml
+# Create application secrets (includes New Relic license key)
+kubectl apply -f secrets/secrets.yaml
+Deploy Applications
+# Deploy AI Chatbot (Python)
+kubectl apply -f app-with-newrelic/ai-app-deployment.yaml
+# Deploy Backend API (.NET Core)
+kubectl apply -f app-with-newrelic/k8s-deployment-api.yaml
+# Deploy Frontend (Node.js/React)
+kubectl apply -f app-with-newrelic/k8s-deployment-node.yaml
+Verify Deployments
+# Check all application pods
+kubectl get pods -n default
+# Check services
+kubectl get services
+# Check deployment status
+kubectl rollout status deployment/ai-chatbot
+kubectl rollout status deployment/backend-api
+kubectl rollout status deployment/frontend
+Success Check:All pods should show "Running" status: 
+ai-chatbot-xxx
+backend-api-xxx
+frontend-xxx
+Step 3.4: Enable New Relic AI Monitoring
+Activate AI-Specific Monitoring
+Key New Relic Environment Variables
+Ensure these are configured in your deployment files:
+# .NET Core Applications
+CORECLR_ENABLE_PROFILING=1
+CORECLR_PROFILER={36032161-FFC0-4B61-B559-F6C5D41BAE5A}
+CORECLR_NEWRELIC_HOME=/usr/local/newrelic-dotnet-agent
+CORECLR_PROFILER_PATH=/usr/local/newrelic-dotnet-agent/libNewRelicProfiler.so
+NEW_RELIC_APP_NAME=backend-api
+NEW_RELIC_AI_MONITORING_ENABLED=true
+NEW_RELIC_DISTRIBUTED_TRACING_ENABLED=true
+# Python Applications
+NEW_RELIC_APP_NAME=ai-chatbot
+NEW_RELIC_AI_MONITORING_ENABLED=true
+NEW_RELIC_DISTRIBUTED_TRACING_ENABLED=true
+Restart Applications to Apply Configuration
+# Restart deployments to pick up new configuration
+kubectl rollout restart deployment/ai-chatbot
+kubectl rollout restart deployment/backend-api
+kubectl rollout restart deployment/frontend
+# Wait for rollout to complete
+kubectl rollout status deployment/ai-chatbot
+kubectl rollout status deployment/backend-api
+kubectl rollout status deployment/frontend
+Step 3.5: Validate New Relic Monitoring
+Confirm Complete Observability
+Generate Test Traffic
+Create some activity to see in your monitoring dashboards:
+# Generate API requests to create trace data
+kubectl run curl-test --image=curlimages/curl -i --tty --rm -- /bin/sh
+# Inside the test pod:
+curl http://backend-api:80/api/health
+curl -H "Content-Type: application/json" -X POST http://ai-chatbot:5000/chat -d '{"message":"Hello AI"}'
+curl http://frontend:3000/
+Check New Relic Dashboards
+What You Should See in New Relic:1. APM & Services (within 2-5 minutes): 
+backend-api (.NET application)
+ai-chatbot (Python application)
+frontend (Node.js application)
+2. AI Monitoring (within 5-10 minutes): 
+AI model inference metrics
+Token usage and costs
+AI conversation flows
+LLM performance analytics
+3. Infrastructure (immediate): 
+Kubernetes cluster overview
+Pod performance metrics
+Resource utilization
+4. Distributed Tracing: 
+End-to-end request traces
+Cross-service communication
+Database query performance
+5. NRQL Queries: 
+Full query language access
+Custom dashboards
+Advanced data analysis
+Advanced Monitoring Features
+# Check for distributed traces
+kubectl logs deployment/backend-api | grep "trace.id"
+# Monitor AI-specific metrics
+kubectl logs deployment/ai-chatbot | grep -E "(inference|tokens|model)"
+# Check log forwarding
+kubectl logs deployment/backend-api | grep "NEW_RELIC"
+Performance Optimization
+Optimization Tips:
+Sampling: Adjust trace sampling rates if you have high traffic
+Log Levels: Use appropriate log levels (INFO, WARN, ERROR)
+Resource Limits: Set proper CPU/memory limits for consistent performance
+Health Checks: Implement proper liveness and readiness probes
+Deployment Complete!Your applications are now running with comprehensive New Relic monitoring: 
+Real-time application performance monitoring
+AI-specific insights and metrics
+Distributed tracing across all services
+Centralized logging and error tracking
+Infrastructure and Kubernetes monitoring
+Complete NRQL query access
+Step 4: Verify Everything Works
+Final Checks
+Check All Pods
+# Check all namespaces
+kubectl get pods --all-namespaces
+# Specifically check your applications
+kubectl get pods -n default
+kubectl get pods -n database
+kubectl get pods -n newrelic
+Verify New Relic Data Flow
+Infrastructure Data: Go to New Relic -> Infrastructure -> Kubernetes
+Application Data: Go to New Relic -> APM & Services
+AI Monitoring: Go to New Relic -> AI monitoring
+Logs: Go to New Relic -> Logs
+Query Your Data: Go to New Relic → Query your data (NRQL)
+Synthetic Monitoring: Go to New Relic → Synthetic monitoring
+Alerts & AI: Go to New Relic → Alerts & AI
+Congratulations!If you can see data in all these sections, your monitoring setup is complete! 
+New Relic Observability Platform - Complete Application and Infrastructure Monitoring
+## New Relic All Entities Dashboard
+## New Relic APM & Services Detail View
+## Distributed Tracing
+## Kubernetes Monitoring
+## AI Monitoring
+## Dashboard 
+## Logs
+## Synthetic Checks
+## Alerts
+## Query your data

@@ -1,0 +1,40 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New Relic AI Observability - Labs 1-8</title><style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1d252c;--muted:#5b6770;--line:#e3e7eb;--accent:#1ce783;--accent-d:#0b8a4c;
+--code:#f1f3f5;--warn:#fff5e0;--warn-b:#f0b429;--ok:#e8f8ef;--ok-b:#1ca866;--info:#eef4ff;--info-b:#3b74d6}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#11161b;--card:#1a2128;--fg:#e6ebef;--muted:#9aa7b1;
+--line:#2a333c;--code:#222b33;--warn:#3a2f17;--ok:#15301f;--info:#172338}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 16px 64px}
+header.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:baseline;justify-content:space-between;border-bottom:3px solid var(--accent);padding-bottom:12px;margin-bottom:20px}
+header.top h1{margin:0;font-size:1.7rem}header.top .meta{color:var(--muted);font-size:.9rem}
+nav.labs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 20px}nav.labs a{padding:4px 10px;border:1px solid var(--line);border-radius:999px;
+text-decoration:none;color:var(--fg);font-size:.85rem;background:var(--card)}nav.labs a.cur{background:var(--accent);border-color:var(--accent);color:#06281a;font-weight:600}
+section{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:0 0 16px}
+section h2{margin:0 0 10px;font-size:1.2rem}h3{font-size:1rem;margin:16px 0 6px}
+.status{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:600;background:var(--ok);color:var(--ok-b);border:1px solid var(--ok-b)}
+.status.partial{background:var(--warn);color:#9a6a00;border-color:var(--warn-b)}
+table{border-collapse:collapse;width:100%;font-size:.92rem}th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--muted);font-weight:600}code,pre{font-family:ui-monospace,Consolas,monospace;font-size:.85rem}
+code{background:var(--code);padding:1px 5px;border-radius:4px}pre{background:var(--code);padding:12px;border-radius:8px;overflow-x:auto;white-space:pre-wrap;word-break:break-word}
+.note{border-left:4px solid var(--info-b);background:var(--info);padding:10px 14px;border-radius:6px;margin:10px 0}
+.note.warn{border-color:var(--warn-b);background:var(--warn)}.note.ok{border-color:var(--ok-b);background:var(--ok)}
+figure{margin:14px 0 22px}figure img{width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block;cursor:zoom-in}
+figcaption{color:var(--muted);font-size:.88rem;margin-top:6px}figcaption b{color:var(--fg)}
+ul,ol{padding-left:22px;margin:6px 0}li{margin:3px 0}a{color:var(--info-b)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}.card{border:1px solid var(--line);border-radius:10px;padding:14px;background:var(--card);text-decoration:none;color:var(--fg)}
+.card h3{margin:0 0 4px}.card p{margin:0;color:var(--muted);font-size:.88rem}
+footer{color:var(--muted);font-size:.82rem;margin-top:28px;text-align:center}
+</style></head><body><div class="wrap">
+<header class="top"><h1>New Relic AI Observability - Labs 1-8</h1><div class="meta">Ho Si Hong Quan (SD4797) · 2026-11-28</div></header><section><h2>About</h2><p>The 8 labs of the <a href="https://github.com/taloc0111/newrelic-ai-observability-workshop">New Relic AI-Powered Observability workshop</a>,
+run on the LocTaRND demo application (backend-api .NET, frontend Node.js, ai-chatbot Python, PostgreSQL) deployed on K3s in WSL2,
+monitored by a free New Relic account (Advanced Compute 30-day trial for Lab 4). The kit's scripts were copied to <code>labs/</code>
+in the repo and adapted (SimplCommerce &rarr; backend-api, SQL Server &rarr; PostgreSQL, kind &rarr; K3s).</p>
+<table><tr><th>Kit</th><th>This run</th></tr>
+<tr><td>SimplCommerce (.NET 8 + SQL Server) on kind</td><td>LocTaRND backend-api (.NET 8) + PostgreSQL on K3s (WSL2 Ubuntu 22.04)</td></tr>
+<tr><td><code>/api/demo/status/500</code>, <code>/api/demo/throw</code></td><td><code>/api/v1/users/simulate-critical-error</code>, <code>/api/v1/users/simulate-error</code></td></tr>
+<tr><td><code>faults.sh mssql-down/up</code></td><td><code>faults.sh db-down/up</code> (PostgreSQL StatefulSet 0/1)</td></tr>
+<tr><td>ai-descgen (FastAPI)</td><td>ai-chatbot (Flask), same OpenAI SDK + Ollama qwen2.5:0.5b + Python agent</td></tr></table></section>
+<section><h2>Labs</h2><div class="grid"><a class="card" href="lab1/index.html"><h3>Lab 1</h3><p>Alerting as code: fixed threshold and baseline</p></a><a class="card" href="lab2/index.html"><h3>Lab 2</h3><p>Workflow: issue to push notification</p></a><a class="card" href="lab3/index.html"><h3>Lab 3</h3><p>Incident Intelligence: fault, correlate, explain, auto-close</p></a><a class="card" href="lab4/index.html"><h3>Lab 4</h3><p>New Relic AI</p></a><a class="card" href="lab5/index.html"><h3>Lab 5</h3><p>Detection as code: NRQL condition on logs (+ compound alert)</p></a><a class="card" href="lab6/index.html"><h3>Lab 6</h3><p>NRQL Predictions and predictive alerting</p></a><a class="card" href="lab7/index.html"><h3>Lab 7</h3><p>AI Monitoring for an LLM service</p></a><a class="card" href="lab8/index.html"><h3>Lab 8</h3><p>Ground Truth - the New Relic MCP server</p></a></div></section>
+<footer>New Relic AI-Powered Observability workshop - <a href="https://github.com/taloc0111/newrelic-ai-observability-workshop">lab kit</a> run against the LocTaRND demo app · repo <a href="https://github.com/hongquan281096/newrelic-ai-monitoring-demo">https://github.com/hongquan281096/newrelic-ai-monitoring-demo</a></footer>
+</div><script>document.querySelectorAll('figure img').forEach(i=>i.addEventListener('click',()=>window.open(i.src,'_blank')))</script></body></html>

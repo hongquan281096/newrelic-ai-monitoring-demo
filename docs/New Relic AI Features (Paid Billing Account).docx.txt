@@ -1,0 +1,159 @@
+Enable Advanced New Relic AI Features
+Unlock AI Assistant and Advanced Compute and enhanced AI workload monitoring.
+Understanding New Relic Tiers
+What You Get with Free Tier
+Free Tier Includes: 
+Core observability: APM, infrastructure monitoring, logs, and dashboards
+Basic AI monitoring: Model performance metrics and traces
+100GB/month data ingest: Limited but sufficient for learning
+1 full-access user: Perfect for individual developers
+Free Tier Limitations: 
+No AI Assistant: Can't use "Ask AI" features in dashboards
+No AI-powered insights: Missing automated error explanations
+Limited AIOps: No alert correlation or noise reduction
+Basic support: Community support only
+What You Unlock with Standard (PAYG)
+Standard Tier Adds: 
+AI Assistant: "Ask AI" button in dashboards, logs, and error pages
+AI-powered insights: Automatic error explanations and recommendations
+AIOps features: Alert correlation and intelligent noise reduction
+Advanced AI Monitoring: Deep instrumentation of AI workloads
+Unlimited basic users: Scale your team without limits
+Standard support: Technical support during business hours
+How to Enable AI Assistant
+Upgrade to Standard Plan
+Step 1: Upgrade Your Account
+Log into your New Relic account
+Navigate to Account Settings -> Plan & Billing
+Click "Upgrade Plan" or "Change Plan"
+Select "Standard (PAYG)" plan
+Enter your billing information (credit card required)
+Review and confirm the upgrade
+Pricing Information:Standard PAYG charges based on usage: 
+Data Ingest: $0.30 per GB after 100GB free monthly allowance
+Full-Access Users: $99/month per user after first free user
+AI Features: Included in Standard plan (no extra charge)
+Step 2: Verify AI Features Access
+# Check your current plan status
+1. Go to Account Settings â†’ Plan & Billing
+2. Verify you see "Standard" or "PAYG" plan
+3. Check that billing information is active
+Step 3: Enable AI Features for Your Role
+Role Permissions:Some organizations restrict AI features by user role. If you don't see AI options after upgrading: 
+Go to Account Settings -> User Management
+Check your role permissions
+Ask an admin to enable AI features for your role
+Step 4: Find the AI Assistant
+After upgrading, you should see the "Ask AI" button in:
+Dashboards: Top-right corner of any dashboard
+APM Services: In error pages and performance summaries
+Logs: When viewing log entries and patterns
+Alerts: In incident investigation pages
+Success Check:Look for these indicators that AI is enabled: 
+"Ask AI" button appears in top-right of dashboards
+AI chat icon available in error investigation pages
+"Explain this error" links appear on exception traces
+AI-suggested queries in the query builder
+How to Enable Advanced Compute (aCCU)
+Unlock Advanced AI Workload Monitoring
+What is Advanced Compute?Advanced Compute Capacity Units (aCCU) enable: 
+Deep AI model performance analytics
+Advanced ML pipeline monitoring
+Custom AI metrics and dashboards
+Enhanced compute resource tracking
+Step 1: Ensure Standard PAYG Plan
+# Verify your account setup
+1. Confirm you're on Standard (PAYG) or higher
+2. Verify billing information is active
+3. Check that you have admin access to billing settings
+Step 2: Enable Advanced Compute
+Note: After enabling or adding the plugin, it may take a few hours for New Relic to finish setting up and integrating the feature into your account
+Step 3: Verify Advanced Compute Activation
+Log into New Relic
+Navigate to Account Settings -> Compute Management
+Look for "Advanced Compute SKU" or similar designation
+Verify you can see compute usage metrics
+Step 4: Monitor AI Usage with Compute Management
+# Access compute monitoring features
+1. Go to "Compute Usage" in New Relic
+2. View AI-specific consumption (Advanced CCUs)
+3. Check the "Compute Optimizer" tool
+4. Review usage patterns and optimization opportunities
+Step 5: Set Up Compute Budgets (Optional)
+Budget Management:Prevent surprise bills by setting up alerts: 
+Go to Account Settings -> Compute Budgets
+Set monthly CCU usage limits
+Configure alert thresholds (e.g., 80%, 95%)
+Add notification emails for budget alerts
+Using Your New AI Features
+Practical AI Assistant Examples
+AI-Powered Error Investigation
+Try These AI Queries: 
+"Explain this error" - Get context about exceptions
+"Why is my API slow?" - Analyze performance issues
+"Show me unusual patterns" - Detect anomalies
+"How can I optimize this?" - Get improvement suggestions
+AI Dashboard Insights
+# Example AI interactions in your monitoring setup:
+# In APM Dashboard:
+Ask AI: "Why are my .NET API response times increasing?"
+Response: AI analyzes traces, database queries, and suggests optimizations
+# In AI Monitoring:
+Ask AI: "Explain the token usage spike at 2PM"  
+Response: AI correlates with application logs and user activity
+# In Infrastructure:
+Ask AI: "Are my Kubernetes pods properly resourced?"
+Response: AI reviews CPU/memory usage and recommends adjustments
+Advanced AI Monitoring Capabilities
+With Advanced Compute enabled, you can:
+Track AI Model Performance: Inference times, accuracy metrics, token costs
+Monitor ML Pipelines: End-to-end data processing workflows
+Analyze AI Resource Usage: GPU utilization, model loading times
+Custom AI Dashboards: Build specialized views for AI workloads
+Best Practices for AI-Enhanced Monitoring
+Optimize Your AI Queries
+Effective AI Assistant Usage: 
+Be specific: "Why is my Python AI service using 90% CPU?" vs "Performance issues?"
+Provide context: Include time ranges and affected components
+Follow up: Ask clarifying questions based on AI responses
+Combine with data: Use AI insights with traditional metrics
+Monitor Your Compute Usage
+# Regular compute monitoring tasks:
+1. Weekly: Review Compute Usage dashboard
+2. Monthly: Check budget alerts and trends  
+3. Quarterly: Optimize based on Compute Optimizer suggestions
+4. As needed: Investigate usage spikes or anomalies
+Leverage AI for Proactive Monitoring
+Set up AI-powered alerts: Let AI detect unusual patterns
+Use predictive insights: Identify issues before they impact users
+Automate investigations: Configure AI to analyze incidents automatically
+Troubleshooting AI Features
+AI Assistant Not Appearing
+Problem: "Ask AI" button not visibleSolutions: 
+Verify you're on Standard (PAYG) plan or higher
+Check billing information is active and valid
+Confirm your user role has AI permissions
+Try logging out and back in
+Clear browser cache and cookies
+Advanced Compute Not Available
+Problem: Can't access Advanced Compute featuresSolutions: 
+Contact sales to verify SKU activation
+Check Account Settings â†’ Compute Management
+Ensure proper account permissions
+Wait 24-48 hours after sales activation
+Complete Setup Achieved!
+You now have a comprehensive AI monitoring setup with:
+Full application performance monitoring
+AI-powered insights and assistance
+Advanced compute monitoring
+Intelligent error investigation
+Proactive issue detection
+Your journey into AI-enhanced observability is complete!
+New Relic Observability Platform - Complete Application and Infrastructure Monitoring
+## New Relic All Entities Dashboard
+Next Steps
+Now that you have monitoring set up, consider exploring:
+Custom Dashboards: Create personalized views of your data
+Alerts: Set up notifications for important events
+Synthetic Monitoring: Proactive testing of your applications
+Advanced AI Insights: Deep dive into AI model performance

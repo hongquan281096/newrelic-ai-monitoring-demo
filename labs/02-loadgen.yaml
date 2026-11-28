@@ -1,0 +1,34 @@
+# Load generator (replaces the kit's labs/02-app/k8s/loadgen.yaml): steady traffic so the error-rate % is meaningful,
+# the baseline condition learns and Lab 6 PREDICT has history. One users list call + one health call every 2 s,
+# one chatbot question every 2 minutes (keeps AI Monitoring alive without loading Ollama too much).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: loadgen
+  namespace: default
+  labels: { app: loadgen }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: loadgen } }
+  template:
+    metadata: { labels: { app: loadgen } }
+    spec:
+      containers:
+        - name: loadgen
+          image: curlimages/curl:8.10.1
+          command: ["sh", "-c"]
+          args:
+            - |
+              i=0
+              while true; do
+                curl -s -o /dev/null -w "GET /api/v1/users -> %{http_code}\n" http://frontend/api/v1/users
+                curl -s -o /dev/null http://backend-api/health
+                if [ $((i % 60)) -eq 0 ]; then
+                  curl -s -o /dev/null -w "POST /api/chat -> %{http_code}\n" --max-time 120 -H 'Content-Type: application/json' \
+                    -d '{"message":"Give one short tip about Kubernetes monitoring."}' http://frontend/api/chat
+                fi
+                i=$((i+1)); sleep 2
+              done
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { memory: 64Mi }

@@ -1,0 +1,14 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY . .
+
+EXPOSE 5000
+
+# The agent is initialised inside app.py (newrelic.agent.initialize()),
+# reading /etc/newrelic/newrelic.ini (ConfigMap) + NEW_RELIC_* env vars.
+CMD ["python", "app.py"]
